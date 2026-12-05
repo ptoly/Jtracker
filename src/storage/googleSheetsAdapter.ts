@@ -299,7 +299,7 @@ export function createGoogleSheetsAdapter({
     async add(input: NewApplication): Promise<Application> {
       const sheet = await read();
       requireColumn(sheet.columns, 'id');
-      if (input.followedUpDate) requireColumn(sheet.columns, 'followedUpDate');
+      if (input.modifiedDate) requireColumn(sheet.columns, 'modifiedDate');
       if (input.notes) requireColumn(sheet.columns, 'notes');
 
       const id = crypto.randomUUID();

@@ -14,23 +14,29 @@ function daysBetween(fromIso: string, today: Date): number {
   return Math.round(diff / MS_PER_DAY);
 }
 
-/** Whole days since the application was submitted; null when the date is missing or unreadable. */
+/**
+ * Whole days from applying to the last status change (Date Modified), so a
+ * rejection shows how long it took; until the status changes, days since
+ * applying, counting up. Null when the date applied is missing or unreadable.
+ */
 export function ageInDays(app: Application, today: Date = new Date()): number | null {
   if (!app.dateApplied) return null;
-  const days = daysBetween(app.dateApplied, today);
+  const end = app.modifiedDate ? parseIsoDate(app.modifiedDate) : today;
+  const days = daysBetween(app.dateApplied, end);
   return Number.isNaN(days) ? null : days;
 }
 
 /**
- * The only follow-up rule: status is Applied, it has never been followed up,
- * and at least `followUpDays` have passed since applying. Nothing else is ever due.
+ * The only follow-up rule: status is Applied, it has never changed (no Date
+ * Modified), and at least `followUpDays` have passed since applying. Nothing
+ * else is ever due.
  */
 export function isFollowUpDue(
   app: Application,
   followUpDays: number = DEFAULT_FOLLOW_UP_DAYS,
   today: Date = new Date(),
 ): boolean {
-  if (app.status !== 'Applied' || app.followedUpDate !== undefined) return false;
+  if (app.status !== 'Applied' || app.modifiedDate !== undefined) return false;
   const age = ageInDays(app, today);
   return age !== null && age >= followUpDays;
 }

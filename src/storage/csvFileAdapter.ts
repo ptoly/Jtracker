@@ -32,7 +32,7 @@ interface CsvTable {
 
 function cellValue(key: ColumnKey, value: string | undefined): string {
   if (!value) return '';
-  return key === 'dateApplied' || key === 'followedUpDate' ? csvDate(value) : value;
+  return key === 'dateApplied' || key === 'modifiedDate' ? csvDate(value) : value;
 }
 
 const PATCH_KEYS = [
@@ -40,7 +40,7 @@ const PATCH_KEYS = [
   'company',
   'position',
   'status',
-  'followedUpDate',
+  'modifiedDate',
   'notes',
 ] as const satisfies readonly (keyof ApplicationPatch & ColumnKey)[];
 

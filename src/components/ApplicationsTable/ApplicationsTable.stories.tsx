@@ -291,10 +291,36 @@ export const StatusChangeToFollowedUp: Story = {
     await userEvent.selectOptions(select, 'Followed Up');
     await expect(args.onUpdate).toHaveBeenCalledWith(expect.any(String), {
       status: 'Followed Up',
-      followedUpDate: '2026-10-10',
+      modifiedDate: '2026-10-10',
     });
     await expect(select).toHaveValue('Followed Up');
     await expect(await canvas.findByText('Status updated')).toBeInTheDocument();
+  },
+};
+
+/**
+ * Every status change dates the row today, even one already dated; Age then
+ * counts from applying to that date. (Pebblecrest: applied 20 days ago,
+ * followed up 8 days ago, so Age 12 until it's rejected today: 20.)
+ */
+export const StatusChangeDatesIt: Story = {
+  name: 'Status change sets Date Modified; Age stops there',
+  play: async ({ canvas, userEvent, args }) => {
+    const select = canvas.getByRole('combobox', {
+      name: 'Status, Pebblecrest Media, Senior Frontend Engineer',
+    });
+    const row = select.closest('tr');
+    if (!row) throw new Error('No row');
+    const ageCell = () => row.querySelector('.applications-table__cell--numeric');
+    await expect(ageCell()).toHaveTextContent('12');
+    await expect(row).toHaveTextContent('Modified: 10.2.26');
+    await userEvent.selectOptions(select, 'Rejected');
+    await expect(args.onUpdate).toHaveBeenCalledWith(expect.any(String), {
+      status: 'Rejected',
+      modifiedDate: '2026-10-10',
+    });
+    await waitFor(() => expect(ageCell()).toHaveTextContent('20'));
+    await expect(row).toHaveTextContent('Modified: 10.10.26');
   },
 };
 

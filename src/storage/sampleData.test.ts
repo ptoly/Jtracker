@@ -46,11 +46,15 @@ describe('createSampleApplications', () => {
         'Filled',
       ]),
     );
-    // Follow-ups never come before applying or after today.
+    // Every row that left Applied is dated; the ones still at Applied aren't.
     for (const app of apps) {
-      if (app.followedUpDate) {
-        expect(app.followedUpDate >= app.dateApplied).toBe(true);
-        expect(app.followedUpDate <= '2026-10-14').toBe(true);
+      expect(app.modifiedDate === undefined).toBe(app.status === 'Applied');
+    }
+    // Modified dates never come before applying or after today.
+    for (const app of apps) {
+      if (app.modifiedDate) {
+        expect(app.modifiedDate >= app.dateApplied).toBe(true);
+        expect(app.modifiedDate <= '2026-10-14').toBe(true);
       }
     }
   });

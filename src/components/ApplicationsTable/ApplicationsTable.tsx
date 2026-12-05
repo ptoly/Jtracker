@@ -141,7 +141,7 @@ function toRow(app: Application, order: number, followUpDays: number, today: Dat
     app,
     due,
     statusLabel: due ? 'Follow Up Due' : app.status || null,
-    age: app.status === 'Applied' ? ageInDays(app, today) : null,
+    age: ageInDays(app, today),
     order,
   };
 }
@@ -281,7 +281,9 @@ export function ApplicationsTable({
   // A row deleted elsewhere (e.g. in the sheet, then reloaded) is no longer being edited.
   const editing = editingId !== null && applications.some((app) => app.id === editingId);
   // The date column's "Sorts by date applied" tip; off while a row is edited.
-  const sortTip = useTooltip(editing);
+  // One per header tip, so hovering one doesn't open the other.
+  const dateSortTip = useTooltip(editing);
+  const ageTip = useTooltip(editing);
   const busy = editing || deleting !== null;
 
   useImperativeHandle(ref, () => ({
@@ -417,10 +419,8 @@ export function ApplicationsTable({
 
   async function changeStatus(app: Application, status: Status) {
     pinCurrentRows();
-    const patch: ApplicationPatch = { status };
-    if (status === 'Followed Up' && !app.followedUpDate) {
-      patch.followedUpDate = toIsoDate(today);
-    }
+    // Every status change is dated, so Age can show how long it took.
+    const patch: ApplicationPatch = { status, modifiedDate: toIsoDate(today) };
     try {
       await onUpdate(app.id, patch);
       setStatusError(null);
@@ -491,7 +491,11 @@ export function ApplicationsTable({
       className,
       content = label,
       tip,
-    }: { className?: string; content?: ReactNode; tip?: { id: string; text: string } } = {},
+    }: {
+      className?: string;
+      content?: ReactNode;
+      tip?: { id: string; text: string; state: ReturnType<typeof useTooltip> };
+    } = {},
   ) {
     const active = sort.key === key;
     const button = (
@@ -502,8 +506,8 @@ export function ApplicationsTable({
         onClick={() => handleSort(key)}
         {...(tip && {
           'aria-describedby': tip.id,
-          onFocus: sortTip.onFocus,
-          onBlur: sortTip.onBlur,
+          onFocus: tip.state.onFocus,
+          onBlur: tip.state.onBlur,
         })}
       >
         {content}
@@ -514,12 +518,12 @@ export function ApplicationsTable({
       <th scope="col" className={className} {...(active && { 'aria-sort': sort.direction })}>
         {tip ? (
           // The tip is the button's description too, so screen readers get it.
-          <span className="tooltip" {...sortTip.hoverProps}>
+          <span className="tooltip" {...tip.state.hoverProps}>
             {button}
             <span
               id={tip.id}
               className="tooltip__bubble tooltip__bubble--below tooltip__bubble--start"
-              data-open={sortTip.open ? '' : undefined}
+              data-open={tip.state.open ? '' : undefined}
             >
               {tip.text}
             </span>
@@ -548,11 +552,11 @@ export function ApplicationsTable({
     );
   }
 
-  function followedUpDate(app: Application) {
-    return app.followedUpDate ? (
-      <DateText iso={app.followedUpDate} />
+  function modifiedDate(app: Application) {
+    return app.modifiedDate ? (
+      <DateText iso={app.modifiedDate} />
     ) : (
-      (app.unparsed?.followedUpDate ?? notApplicable('Not yet'))
+      (app.unparsed?.modifiedDate ?? notApplicable('Not yet'))
     );
   }
 
@@ -820,8 +824,8 @@ export function ApplicationsTable({
                             <dd>{appliedDate(app)}</dd>
                           </div>
                           <div>
-                            <dt>Followed up</dt>
-                            <dd>{followedUpDate(app)}</dd>
+                            <dt>Modified</dt>
+                            <dd>{modifiedDate(app)}</dd>
                           </div>
                           <div>
                             <dt>Age</dt>
@@ -858,14 +862,18 @@ export function ApplicationsTable({
                         {/* The buttons keep their visible text as their names (WCAG 2.5.3);
                             aria-sort on the header says which column is sorted, and how.
                             Dates sort by date applied, Company / Position by company. */}
-                        {sortHeader('date', 'Date Applied / Date Follow Up', {
+                        {sortHeader('date', 'Date Applied / Date Modified', {
                           // Two dates, one sort: say which.
-                          tip: { id: `${baseId}-date-sort-tip`, text: 'Sorts by date applied' },
+                          tip: {
+                            id: `${baseId}-date-sort-tip`,
+                            text: 'Sorts by date applied',
+                            state: dateSortTip,
+                          },
                           content: (
                             <span className="applications-table__lines">
                               <span>Date Applied</span>
                               <span className="sr-only"> / </span>
-                              <span>Date Follow Up</span>
+                              <span>Date Modified</span>
                             </span>
                           ),
                         })}
@@ -875,6 +883,12 @@ export function ApplicationsTable({
                         {sortHeader('status', 'Status')}
                         {sortHeader('age', 'Age (Days)', {
                           className: 'applications-table__cell applications-table__cell--numeric',
+                          // Stops counting once the status changes: say so.
+                          tip: {
+                            id: `${baseId}-age-tip`,
+                            text: 'Days from applied to modified, or to today',
+                            state: ageTip,
+                          },
                           content: (
                             <span className="applications-table__lines">
                               <span>Age</span>
@@ -905,8 +919,8 @@ export function ApplicationsTable({
                                   {appliedDate(app)}
                                 </span>
                                 <span className="item-meta">
-                                  <span className="sr-only">Followed up: </span>
-                                  {followedUpDate(app)}
+                                  <span className="sr-only">Modified: </span>
+                                  {modifiedDate(app)}
                                 </span>
                               </span>
                             </td>

@@ -113,6 +113,19 @@ describe('matchHeaders', () => {
     const result = matchHeaders(['Date', 'Company', 'Position', 'Status', 'Notes', 'notes']);
     expect(result).toEqual({ error: 'The header row has more than one Notes column.' });
   });
+
+  it('reads Date Modified, or its old name Followed Up, as the same column', () => {
+    const base = ['Date', 'Company', 'Position', 'Status'];
+    expect(matchHeaders([...base, 'Date Modified'])).toEqual({
+      columns: { dateApplied: 0, company: 1, position: 2, status: 3, modifiedDate: 4 },
+    });
+    expect(matchHeaders([...base, 'followed up'])).toEqual({
+      columns: { dateApplied: 0, company: 1, position: 2, status: 3, modifiedDate: 4 },
+    });
+    expect(matchHeaders([...base, 'Followed Up', 'Date Modified'])).toEqual({
+      error: 'The header row has more than one Date Modified column.',
+    });
+  });
 });
 
 describe('parseSheet', () => {
@@ -138,7 +151,7 @@ describe('parseSheet', () => {
         company: 'Sample Labs',
         position: 'Engineer',
         status: 'Followed Up',
-        followedUpDate: '2026-10-09',
+        modifiedDate: '2026-10-09',
         notes: 'Referred',
       },
     ]);
@@ -155,7 +168,7 @@ describe('parseSheet', () => {
     expect(sheet.rows[0]?.application).toMatchObject({
       dateApplied: '',
       status: '',
-      unparsed: { dateApplied: 'soon', status: 'Ghosted', followedUpDate: 'yes' },
+      unparsed: { dateApplied: 'soon', status: 'Ghosted', modifiedDate: 'yes' },
     });
     expect(issuesOf(sheet)).toEqual([
       {
@@ -163,7 +176,7 @@ describe('parseSheet', () => {
         problems: [
           'date “soon” not recognized',
           'status “Ghosted” not recognized',
-          'followed-up date “yes” not recognized',
+          'modified date “yes” not recognized',
         ],
       },
       { row: 3, problems: ['no company'] },

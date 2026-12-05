@@ -35,7 +35,7 @@ function changedFields(app: Application, next: DraftApplication): ApplicationPat
   if (next.company !== app.company) patch.company = next.company;
   if (next.position !== app.position) patch.position = next.position;
   if (next.status !== '' && next.status !== app.status) patch.status = next.status;
-  if (next.followedUpDate !== app.followedUpDate) patch.followedUpDate = next.followedUpDate;
+  if (next.modifiedDate !== app.modifiedDate) patch.modifiedDate = next.modifiedDate;
   if (next.notes !== app.notes) patch.notes = next.notes;
   return patch;
 }
@@ -74,7 +74,7 @@ export function EditRow({
     company: `${baseId}-company`,
     position: `${baseId}-position`,
     status: `${baseId}-status`,
-    followedUpDate: `${baseId}-followed-up`,
+    modifiedDate: `${baseId}-modified`,
     notes: `${baseId}-notes`,
   };
   const { draft, setField, errors, errorId, errorProps, validate, toApplication } =
@@ -102,11 +102,10 @@ export function EditRow({
     }
   }
 
+  // Every status change is dated today, as in the table; the date can still be corrected.
   function changeStatus(status: Status) {
     setField('status', status);
-    if (status === 'Followed Up' && !draft.followedUpDate) {
-      setField('followedUpDate', toIsoDate(today));
-    }
+    setField('modifiedDate', toIsoDate(today));
   }
 
   function openNotes() {
@@ -152,13 +151,13 @@ export function EditRow({
         <FieldError id={errorId('dateApplied')} message={errors.dateApplied} />
       </div>
       <div className="field">
-        <label htmlFor={ids.followedUpDate} className={labelClass}>
-          Followed up
+        <label htmlFor={ids.modifiedDate} className={labelClass}>
+          Date modified
         </label>
         <DateInput
-          id={ids.followedUpDate}
-          value={draft.followedUpDate}
-          onChange={(event) => setField('followedUpDate', event.target.value)}
+          id={ids.modifiedDate}
+          value={draft.modifiedDate}
+          onChange={(event) => setField('modifiedDate', event.target.value)}
         />
       </div>
     </>

@@ -18,7 +18,7 @@ export type Status = (typeof STATUSES)[number];
 export interface UnparsedCells {
   dateApplied?: string;
   status?: string;
-  followedUpDate?: string;
+  modifiedDate?: string;
 }
 
 /** Dates are ISO calendar dates (YYYY-MM-DD). Age and follow-up-due are derived; see lib/derive. */
@@ -30,7 +30,7 @@ export interface Application {
   position: string;
   /** '' when the sheet's status is empty or not one of STATUSES (see `unparsed`). */
   status: Status | '';
-  followedUpDate?: string;
+  modifiedDate?: string;
   notes?: string;
   unparsed?: UnparsedCells;
 }

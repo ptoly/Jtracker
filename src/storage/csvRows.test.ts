@@ -14,10 +14,11 @@ describe('applicationsToCsv', () => {
         company: 'Heronfold Labs',
         position: 'Product Designer',
         status: 'Followed Up',
-        followedUpDate: '2026-10-09',
+        modifiedDate: '2026-10-09',
         notes: 'Portfolio review, then a call',
       },
     ]);
+    expect(NEW_FILE_HEADER).toContain('Date Modified');
     expect(parseCsv(text)).toEqual([
       NEW_FILE_HEADER,
       [

@@ -19,7 +19,9 @@ Follow node_modules/octet-scss/CONVENTIONS.md for all styles.
 ## App rules
 - UI talks to data only through src/storage/StorageAdapter.
 - Age and follow-up-due are calculated (src/lib/derive.ts), never stored.
-  Follow-up due = status Applied AND no followedUpDate AND age >= setting.
+  Every status change sets modifiedDate to today. Age = days from
+  dateApplied to modifiedDate, or to today when there's none.
+  Follow-up due = status Applied AND no modifiedDate AND age >= setting.
 - `today` is computed once in App and passed down; stories use a fixed date.
 - Accessibility: WCAG AA. Native elements first; ARIA only where needed.
 

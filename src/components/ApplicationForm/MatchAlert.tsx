@@ -22,7 +22,7 @@ function Separator() {
 }
 
 function MatchLine({ app, today }: { app: Application; today: Date }) {
-  const age = app.status === 'Applied' ? ageInDays(app, today) : null;
+  const age = ageInDays(app, today);
   return (
     <li>
       {/* The role on its own line, the facts under it; a comma pause for screen readers. */}
@@ -43,7 +43,8 @@ function MatchLine({ app, today }: { app: Application; today: Date }) {
 
 /**
  * Earlier applications to the company being typed, one item each: the
- * position, then "<date> · <status>" (plus "<N> days" while Applied) under it.
+ * position, then "<date> · <status> · <N> days" under it (Age: to the last
+ * status change, or to today).
  * Always there: "No applications found" before a company is typed (the
  * instructions are in the form's title, where the eye starts), and "No
  * matches" when nothing matches. It has no ✕: the Company field's clears.

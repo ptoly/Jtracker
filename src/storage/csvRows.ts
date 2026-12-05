@@ -10,7 +10,7 @@ export const NEW_FILE_HEADER = [
   HEADERS.company,
   HEADERS.position,
   HEADERS.status,
-  HEADERS.followedUpDate,
+  HEADERS.modifiedDate,
   HEADERS.notes,
   HEADERS.id,
 ];
@@ -30,7 +30,7 @@ export function applicationsToCsv(applications: readonly Application[]): string 
       app.company,
       app.position,
       app.status || (app.unparsed?.status ?? ''),
-      app.followedUpDate ? csvDate(app.followedUpDate) : (app.unparsed?.followedUpDate ?? ''),
+      app.modifiedDate ? csvDate(app.modifiedDate) : (app.unparsed?.modifiedDate ?? ''),
       app.notes ?? '',
       app.id,
     ]),

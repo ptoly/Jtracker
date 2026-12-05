@@ -12,7 +12,7 @@ changes stay in your browser)
 **Storybook:** <https://jtracker-storybook.fredtranfield.com> (every
 component, with its interaction tests and accessibility checks)
 
-![Jtracker with sample data: the form shows earlier applications to the company being typed, one of them skipped, above the applications table and its status tabs](docs/screenshot.png)
+![Jtracker with sample data: the form shows earlier applications to the company being typed, one of them skipped, each with its age; below, the Rejected tab lists rejections with their date applied, date modified and how many days each took](docs/screenshot.png)
 
 ## Why I built it
 
@@ -35,16 +35,19 @@ my own 8-point grid SCSS framework.
   Application to record a role you saw but didn't apply for. The next time
   you type that company, it shows up with the rest, marked *Skipped*.
 - **Follow-up reminders.** An application is due for a follow-up when it's
-  still *Applied*, has no follow-up date, and is 10 or more days old. Due
-  rows are flagged and collected in their own tab.
+  still *Applied*, its status has never changed, and it's 10 or more days
+  old. Due rows are flagged and collected in their own tab.
+- **How long things take.** Changing a status sets the row's *Date
+  Modified* to today. Age counts the days since you applied until then,
+  and stops there, so a rejection shows how long it took to hear back.
 - **Tabs with counts.** View all, Applied, Needs Follow Up, Rejected,
   Interviewed and Skipped, each with its number; a *Show* menu on smaller
   screens.
 - **A summary that answers "how am I doing?"** The page title shows totals:
   applications (skipped roles aren't counted), follow-ups due and
   interviews.
-- **Fast updates.** Change a status right in the table; choosing *Followed
-  Up* fills in today's date. Everything else is one Edit away.
+- **Fast updates.** Change a status right in the table, and it's dated
+  for you. Everything else is one Edit away.
 - **Your own position list.** Pick positions from the ones you've used,
   add new ones, rename or hide them.
 
@@ -64,7 +67,8 @@ loads a file into the demo's browser storage, and **Export CSV** downloads
 your applications in the same columns. Export works in every browser.
 
 Age and follow-up status are calculated each time the app loads, never
-stored, so they're always current.
+stored, so they're always current. (Files from earlier versions, with a
+*Followed Up* column, still work: it's read as Date Modified.)
 
 ## Design decisions
 

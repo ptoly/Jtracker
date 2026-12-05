@@ -108,10 +108,10 @@ describe('createCsvFileAdapter', () => {
     const { file, adapter } = fakeFile(CSV);
     const updated = await adapter.update('id-1', {
       status: 'Followed Up',
-      followedUpDate: '2026-10-13',
+      modifiedDate: '2026-10-13',
       notes: undefined,
     });
-    expect(updated).toMatchObject({ status: 'Followed Up', followedUpDate: '2026-10-13' });
+    expect(updated).toMatchObject({ status: 'Followed Up', modifiedDate: '2026-10-13' });
     expect(updated.notes).toBeUndefined();
     expect(parseCsv(file.text)[1]).toEqual([
       '10/2',

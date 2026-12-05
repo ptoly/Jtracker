@@ -6,7 +6,7 @@ function daysAgo(n: number, today: Date): string {
   return toIsoDate(new Date(today.getFullYear(), today.getMonth(), today.getDate() - n));
 }
 
-// [company, position, status, appliedDaysAgo, followedUpDaysAgo?, notes?]
+// [company, position, status, appliedDaysAgo, modifiedDaysAgo?, notes?]
 type Row = [string, string, Status, number, (number | undefined)?, string?];
 
 // Storybook's fixed fixture: the stories check these exact rows, so they
@@ -60,12 +60,12 @@ const ROWS: Row[] = [
 ];
 
 export function createStoryApplications(today: Date = new Date()): NewApplication[] {
-  return ROWS.map(([company, position, status, applied, followedUp, notes]) => ({
+  return ROWS.map(([company, position, status, applied, modified, notes]) => ({
     dateApplied: daysAgo(applied, today),
     company,
     position,
     status,
-    ...(followedUp !== undefined && { followedUpDate: daysAgo(followedUp, today) }),
+    ...(modified !== undefined && { modifiedDate: daysAgo(modified, today) }),
     ...(notes !== undefined && { notes }),
   }));
 }

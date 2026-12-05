@@ -25,6 +25,7 @@ const meta = {
         company: 'Copperwick Labs, Inc.',
         position: 'Frontend Engineer',
         status: 'Rejected',
+        modifiedDate: '2026-03-20',
       },
     ],
     today: STORY_TODAY,
@@ -67,11 +68,13 @@ export const AppliedBefore: Story = {
     await expect(await canvas.findByText('Applied to Copperwick Labs before:')).toBeVisible();
     const items = canvas.getAllByRole('listitem');
     await expect(items).toHaveLength(2);
-    // Newest first; the age only while still Applied.
+    // Newest first. Age: to today while Applied; to Date Modified once it changed.
     await expect(items[0]).toHaveTextContent(
       /^Senior React Developer.*September 28, 2026.*Applied.*12 days$/,
     );
-    await expect(items[1]).toHaveTextContent(/^Frontend Engineer.*March 2, 2026.*Rejected$/);
+    await expect(items[1]).toHaveTextContent(
+      /^Frontend Engineer.*March 2, 2026.*Rejected.*18 days$/,
+    );
     await expect(canvasElement.querySelector('[aria-live="polite"]')).toHaveTextContent(
       'Applied to Copperwick Labs before: 2 applications',
     );
@@ -266,7 +269,7 @@ export const SkippedBefore: Story = {
     await userEvent.type(canvas.getByRole('textbox', { name: 'Company/Search' }), 'Thornbury');
     await expect(await canvas.findByText('Skipped Thornbury Analytics before:')).toBeVisible();
     await expect(canvas.getByRole('listitem')).toHaveTextContent(
-      /^Data Visualization Engineer.*October 6, 2026.*Skipped$/,
+      /^Data Visualization Engineer.*October 6, 2026.*Skipped.*4 days$/,
     );
     await expect(canvasElement.querySelector('[aria-live="polite"]')).toHaveTextContent(
       'Skipped Thornbury Analytics before: 1 role',

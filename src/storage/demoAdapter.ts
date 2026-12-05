@@ -70,6 +70,26 @@ function isDemoState(value: unknown): value is DemoState {
   );
 }
 
+/** Data saved before Date Modified was called Followed Up: the date carries over. */
+function renameFollowedUp(app: Application): Application {
+  const { followedUpDate, unparsed, ...rest } = app as Application & {
+    followedUpDate?: string;
+    unparsed?: Application['unparsed'] & { followedUpDate?: string };
+  };
+  const { followedUpDate: unparsedFollowedUp, ...unparsedRest } = unparsed ?? {};
+  const modifiedDate = rest.modifiedDate ?? followedUpDate;
+  const unparsedModified = unparsedRest.modifiedDate ?? unparsedFollowedUp;
+  const nextUnparsed = {
+    ...unparsedRest,
+    ...(unparsedModified !== undefined && { modifiedDate: unparsedModified }),
+  };
+  return {
+    ...rest,
+    ...(modifiedDate !== undefined && { modifiedDate }),
+    ...(unparsed && { unparsed: nextUnparsed }),
+  };
+}
+
 /**
  * The hosted demo's storage: sample data seeded into this browser on the
  * first visit, then every add, edit, delete and position change kept there
@@ -86,7 +106,9 @@ export function createDemoAdapter({
   function load(): DemoState | null {
     try {
       const value: unknown = JSON.parse(storage?.getItem(KEY) ?? 'null');
-      return isDemoState(value) ? value : null;
+      return isDemoState(value)
+        ? { ...value, applications: value.applications.map(renameFollowedUp) }
+        : null;
     } catch {
       return null;
     }

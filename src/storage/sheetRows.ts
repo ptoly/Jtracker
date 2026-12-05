@@ -18,13 +18,22 @@ export const HEADERS = {
   company: 'Company',
   position: 'Position',
   status: 'Status',
-  followedUpDate: 'Followed Up',
+  modifiedDate: 'Date Modified',
   notes: 'Notes',
   id: 'ID',
   age: 'Age',
 } as const;
 
 export type ColumnKey = keyof typeof HEADERS;
+
+/** Older names still read as the same column (Date Modified was Followed Up). */
+const HEADER_ALIASES: Partial<Record<ColumnKey, readonly string[]>> = {
+  modifiedDate: ['Followed Up'],
+};
+
+function headerNames(key: ColumnKey): string[] {
+  return [HEADERS[key], ...(HEADER_ALIASES[key] ?? [])].map((name) => name.toLowerCase());
+}
 export type Columns = Partial<Record<ColumnKey, number>>;
 
 const REQUIRED_COLUMNS = ['dateApplied', 'company', 'position', 'status'] as const;
@@ -52,7 +61,7 @@ export function matchHeaders(headerRow: Cell[]): { columns: Columns } | { error:
   const keys = Object.keys(HEADERS) as ColumnKey[];
   headerRow.forEach((cell, index) => {
     const text = cellText(cell).toLowerCase();
-    const key = keys.find((k) => HEADERS[k].toLowerCase() === text);
+    const key = keys.find((k) => headerNames(k).includes(text));
     if (!key) return;
     if (columns[key] === undefined) columns[key] = index;
     else duplicates.add(HEADERS[key]);
@@ -152,7 +161,7 @@ const CONTENT_COLUMNS = [
   'company',
   'position',
   'status',
-  'followedUpDate',
+  'modifiedDate',
   'notes',
   'id',
 ] as const;
@@ -199,11 +208,11 @@ function parseRow(row: Cell[], rowNumber: number, columns: Columns, today?: Date
     unparsed.status = text;
   }
 
-  const followedCell = get('followedUpDate');
-  const followedUpDate = parseSheetDate(followedCell, today);
-  if (followedUpDate === null) {
-    problems.push(`followed-up date “${cellText(followedCell)}” not recognized`);
-    unparsed.followedUpDate = cellText(followedCell);
+  const modifiedCell = get('modifiedDate');
+  const modifiedDate = parseSheetDate(modifiedCell, today);
+  if (modifiedDate === null) {
+    problems.push(`modified date “${cellText(modifiedCell)}” not recognized`);
+    unparsed.modifiedDate = cellText(modifiedCell);
   }
 
   const company = cellText(get('company'));
@@ -219,7 +228,7 @@ function parseRow(row: Cell[], rowNumber: number, columns: Columns, today?: Date
     company,
     position,
     status: status ?? '',
-    ...(followedUpDate && { followedUpDate }),
+    ...(modifiedDate && { modifiedDate }),
     ...(notes && { notes }),
     ...(Object.keys(unparsed).length > 0 && { unparsed }),
   };
@@ -274,7 +283,7 @@ export function rowsWithId(sheet: ParsedSheet, id: string): SheetRow[] {
 }
 
 type FieldKey = keyof ApplicationPatch;
-const DATE_FIELDS: ReadonlySet<FieldKey> = new Set(['dateApplied', 'followedUpDate']);
+const DATE_FIELDS: ReadonlySet<FieldKey> = new Set(['dateApplied', 'modifiedDate']);
 
 /**
  * A value to send with valueInputOption USER_ENTERED. Dates go as YYYY-MM-DD so
@@ -294,7 +303,7 @@ export function newRowCells(input: NewApplication, id: string, columns: Columns)
     company: cellInput('company', input.company),
     position: cellInput('position', input.position),
     status: cellInput('status', input.status),
-    followedUpDate: cellInput('followedUpDate', input.followedUpDate),
+    modifiedDate: cellInput('modifiedDate', input.modifiedDate),
     notes: cellInput('notes', input.notes),
     id: `'${id}`,
   };

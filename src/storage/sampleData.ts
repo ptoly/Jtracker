@@ -184,7 +184,7 @@ interface Plan {
   position: string;
   age: number;
   status: Status;
-  followedUpAgo?: number;
+  modifiedAgo?: number;
   notes?: string;
 }
 
@@ -237,7 +237,11 @@ export function createSampleApplications(today: Date = new Date()): NewApplicati
   }
   for (const plan of older.slice(next)) plan.status = 'Rejected';
 
-  // Follow-ups: every Followed Up row, about half the interviews, a few rejections.
+  // Date Modified: when each row left Applied. Follow-ups come 5–14 days
+  // after applying (every Followed Up row, about half the interviews, a few
+  // rejections); other changes 10–39 days after, capped at 80% of the way to
+  // today. The draws are the same as when only follow-ups were dated, so the
+  // rest of the sample doesn't move.
   for (const plan of plans) {
     const chance =
       plan.status === 'Followed Up'
@@ -247,9 +251,14 @@ export function createSampleApplications(today: Date = new Date()): NewApplicati
           : plan.status === 'Rejected'
             ? 0.15
             : 0;
-    if (random() < chance) {
+    const roll = random();
+    if (roll < chance) {
       const after = 5 + Math.floor(random() * 10);
-      plan.followedUpAgo = Math.max(0, plan.age - after);
+      plan.modifiedAgo = Math.max(0, plan.age - after);
+    } else if (plan.status !== 'Applied') {
+      // At most 80% of the way to today, so recent ones don't all land on today.
+      const after = Math.min(10 + Math.floor(roll * 30), Math.floor(plan.age * 0.8));
+      plan.modifiedAgo = plan.age - after;
     }
   }
 
@@ -265,7 +274,7 @@ export function createSampleApplications(today: Date = new Date()): NewApplicati
     company: plan.company,
     position: plan.position,
     status: plan.status,
-    ...(plan.followedUpAgo !== undefined && { followedUpDate: daysAgo(plan.followedUpAgo, today) }),
+    ...(plan.modifiedAgo !== undefined && { modifiedDate: daysAgo(plan.modifiedAgo, today) }),
     ...(plan.notes !== undefined && { notes: plan.notes }),
   }));
 }

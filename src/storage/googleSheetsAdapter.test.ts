@@ -280,7 +280,7 @@ describe('googleSheetsAdapter', () => {
     ]);
     const updated = await adapter.update('id-1', {
       status: 'Followed Up',
-      followedUpDate: '2026-10-11',
+      modifiedDate: '2026-10-11',
       notes: undefined,
     });
     const write = fake.writes()[0]?.body as { data: { range: string }[] };
@@ -305,7 +305,7 @@ describe('googleSheetsAdapter', () => {
       company: 'Example Co',
       position: 'Designer',
       status: 'Followed Up',
-      followedUpDate: '2026-10-11',
+      modifiedDate: '2026-10-11',
     });
   });
 

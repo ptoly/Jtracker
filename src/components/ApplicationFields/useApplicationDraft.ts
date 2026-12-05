@@ -18,7 +18,7 @@ export interface ApplicationDraft {
   position: string;
   /** '' while a loaded row's status is unrecognized and hasn't been changed. */
   status: Status | '';
-  followedUpDate: string;
+  modifiedDate: string;
   notes: string;
 }
 
@@ -28,7 +28,7 @@ export function draftFromApplication(app: Application): ApplicationDraft {
     company: app.company,
     position: app.position,
     status: app.status,
-    followedUpDate: app.followedUpDate ?? '',
+    modifiedDate: app.modifiedDate ?? '',
     notes: app.notes ?? '',
   };
 }
@@ -39,7 +39,7 @@ export function emptyDraft(dateApplied: string): ApplicationDraft {
     company: '',
     position: '',
     status: 'Applied',
-    followedUpDate: '',
+    modifiedDate: '',
     notes: '',
   };
 }
@@ -99,7 +99,7 @@ export function useApplicationDraft(
       company: draft.company.trim(),
       position: canonicalPosition(draft.position, positions),
       status: draft.status,
-      ...(draft.followedUpDate && { followedUpDate: draft.followedUpDate }),
+      ...(draft.modifiedDate && { modifiedDate: draft.modifiedDate }),
       ...(notes && { notes }),
     };
   }
