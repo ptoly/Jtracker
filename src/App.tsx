@@ -18,7 +18,6 @@ import { Notice, SaveError } from './components/Notice/Notice';
 import { PositionsDialog } from './components/PositionsDialog/PositionsDialog';
 import { ScrollTop } from './components/ScrollTop/ScrollTop';
 import { toIsoDate } from './lib/dates';
-import { isFollowUpDue } from './lib/derive';
 import { suggestedPositions } from './lib/positions';
 import type { Application } from './types/application';
 import { useApplications } from './useApplications';
@@ -36,19 +35,13 @@ function pluralizeApplications(count: number): string {
 }
 
 /**
- * The page title's summary, e.g. "296 applications", "155 need follow-up",
- * "1 interview". Counted the same way as the table's tabs.
+ * The page title's summary, e.g. "670 applications · 47 skipped". Applications
+ * leaves out Skipped (a role passed on was never applied for), so the two add
+ * up to the View all tab. Follow-ups and interviews have their own tabs.
  */
-function searchSummary(applications: Application[], today: Date): string[] {
-  const due = applications.filter((app) => isFollowUpDue(app, undefined, today)).length;
-  const interviews = applications.filter((app) => app.status === 'Interviewed').length;
-  // A skipped role was never applied for, so it isn't counted.
-  const applied = applications.filter((app) => app.status !== 'Skipped').length;
-  return [
-    pluralizeApplications(applied),
-    `${due} ${due === 1 ? 'needs' : 'need'} follow-up`,
-    `${interviews} interview${interviews === 1 ? '' : 's'}`,
-  ];
+function searchSummary(applications: Application[]): string[] {
+  const skipped = applications.filter((app) => app.status === 'Skipped').length;
+  return [pluralizeApplications(applications.length - skipped), `${skipped} skipped`];
 }
 
 export function App() {
@@ -126,7 +119,7 @@ export function App() {
             </h1>
             {applications && (
               <p className="app__subtitle">
-                {searchSummary(applications, today).map((part, index) => (
+                {searchSummary(applications).map((part, index) => (
                   <span key={part}>
                     {/* A dot between the counts on screen; a comma for screen readers. */}
                     {index > 0 && (

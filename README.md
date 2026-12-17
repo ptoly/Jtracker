@@ -43,9 +43,9 @@ my own 8-point grid SCSS framework.
 - **Tabs with counts.** View all, Applied, Needs Follow Up, Rejected,
   Interviewed and Skipped, each with its number; a *Show* menu on smaller
   screens.
-- **A summary that answers "how am I doing?"** The page title shows totals:
-  applications (skipped roles aren't counted), follow-ups due and
-  interviews.
+- **A summary that answers "how am I doing?"** The page title shows how
+  many jobs you applied for and how many you skipped; together they make
+  the View all total.
 - **Fast updates.** Change a status right in the table, and it's dated
   for you. Everything else is one Edit away.
 - **Your own position list.** Pick positions from the ones you've used,
